@@ -43,8 +43,8 @@
             var codePath = "";
             for (var j = pathSegments.length - 1; j >= 0; j--) {
                 var seg = pathSegments[j];
-                // プレフィックス判定に 'X', '7' を追加
-                if (seg.toUpperCase() === "O" || /^[2WTYIJDSMBUPFX7][a-zA-Z0-9_\-\/\u3000-\u30FF\u4E00-\u9FFF]*$/i.test(seg)) {
+                // プレフィックス判定に 'X', '7', 'V', 'K' を追加
+                if (seg.toUpperCase() === "O" || /^[2WTYIJDSMBUPFX7VK][a-zA-Z0-9_\-\/\u3000-\u30FF\u4E00-\u9FFF]*$/i.test(seg)) {
                     codePath = pathSegments.slice(j).join('/');
                     break;
                 }
@@ -79,10 +79,16 @@
                 else if (prefix === "2") {
                     targetUrl = "https://ja.scratch-wiki.info/wiki/" + rest;
                 } 
-                // 3. TurboWarp (T)
+                // 3. TurboWarp (T: /E, /全/ 対応)
                 else if (prefix === "T") {
-                    var idT = decodeBase62(rest);
+                    var partsT = rest.split("/");
+                    var idT = decodeBase62(partsT[0]);
                     targetUrl = "https://turbowarp.org/" + idT;
+                    if (partsT[1] && partsT[1].toUpperCase() === "E") {
+                        targetUrl += "/editor";
+                    } else if (partsT[1] === "全") {
+                        targetUrl += "/fullscreen";
+                    }
                 } 
                 // 4. YouTube 埋め込み (Y)
                 else if (prefix === "Y") {
@@ -110,7 +116,12 @@
                 else if (upperCode === "O") {
                     targetUrl = "https://scratch.mit.edu/discuss/";
                 } 
-                // 8. フォーラムトピック (D)
+                // 8. フォーラム投稿 (V: Base62デコード)
+                else if (prefix === "V") {
+                    var postId = decodeBase62(rest);
+                    targetUrl = "https://scratch.mit.edu/discuss/post/" + postId + "/";
+                }
+                // 9. フォーラムトピック (D)
                 else if (prefix === "D") {
                     var partsD = rest.split("/C");
                     var topicId = decodeBase62(partsD[0]);
@@ -119,7 +130,7 @@
                         targetUrl += "#post-" + decodeBase62(partsD[1]);
                     }
                 } 
-                // 9. スタジオ (S: comments/米, curators/職, activity/穂, コメント対応)
+                // 10. スタジオ (S: comments/米, curators/職, activity/穂, コメント対応)
                 else if (prefix === "S") {
                     var partsS = rest.split("/");
                     var idS = decodeBase62(partsS[0]);
@@ -142,7 +153,7 @@
                         }
                     }
                 } 
-                // 10. ユーザーページ & プロフィールコメント対応 (U)
+                // 11. ユーザーページ & プロフィールコメント対応 (U)
                 else if (prefix === "U") {
                     var partsU = rest.split("/C");
                     targetUrl = "https://scratch.mit.edu/users/" + partsU[0];
@@ -150,24 +161,28 @@
                         targetUrl += "#comments-" + decodeBase62(partsU[1]);
                     }
                 } 
-                // 11. scratchviews: ユーザーリンク (X)
+                // 12. TurboWarp アバター (K)
+                else if (prefix === "K") {
+                    targetUrl = "https://trampoline.turbowarp.org/avatars/by-username/" + rest;
+                }
+                // 13. scratchviews: ユーザーリンク (X)
                 else if (prefix === "X") {
                     targetUrl = "https://scratchviews.com/users/" + rest;
                 }
-                // 12. scratchviews: プロジェクトリンク (7: Base62デコード)
+                // 14. scratchviews: プロジェクトリンク (7: Base62デコード)
                 else if (prefix === "7") {
                     var idScratchViewsProj = decodeBase62(rest);
                     targetUrl = "https://scratchviews.com/projects/" + idScratchViewsProj;
                 }
-                // 13. API: メッセージ数 (M)
+                // 15. API: メッセージ数 (M)
                 else if (prefix === "M") {
                     targetUrl = "https://api.scratch.mit.edu/users/" + rest + "/messages/count";
                 } 
-                // 14. API: ユーザー情報 (B)
+                // 16. API: ユーザー情報 (B)
                 else if (prefix === "B") {
                     targetUrl = "https://api.scratch.mit.edu/users/" + rest;
                 } 
-                // 15. プロジェクト (P)
+                // 17. プロジェクト (P)
                 else if (prefix === "P") {
                     var partsP = rest.split("/");
                     var idP = decodeBase62(partsP[0]);
@@ -182,7 +197,7 @@
                         targetUrl += "#comments-" + decodeBase62(partsP[1].substring(1));
                     }
                 } 
-                // 16. ウェルカムメール (F直結)
+                // 18. ウェルカムメール (F直結)
                 else if (prefix === "F") {
                     targetUrl = "https://scratch.mit.edu/emails/welcome/" + rest;
                 }
