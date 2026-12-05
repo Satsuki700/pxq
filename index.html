@@ -168,7 +168,12 @@ https://5r3.f5.si/P1wrd7F<br>上のページから自由に飛んでください
                 const match = rawUrl.match(/\/projects\/(\d+)/);
                 if (match) codePath = "7" + encodeBase62(parseInt(match[1]));
             }
-            // 5. 通常: ユーザーページ & プロフィールコメント対応
+            // 5. TurboWarp アバター (by-username)
+            else if (rawUrl.includes("trampoline.turbowarp.org/avatars/by-username/")) {
+                const match = rawUrl.match(/\/avatars\/by-username\/([^\/\?#]+)/);
+                if (match) codePath = "K" + match[1];
+            }
+            // 6. 通常: ユーザーページ & プロフィールコメント対応
             else if (rawUrl.includes("/users/")) {
                 const match = rawUrl.match(/\/users\/([^\/\?#]+)/);
                 if (match) {
@@ -179,46 +184,58 @@ https://5r3.f5.si/P1wrd7F<br>上のページから自由に飛んでください
                     }
                 }
             } 
-            // 6. Scratch Wiki (curid 形式: IDをBase62短縮して 'W')
+            // 7. Scratch Wiki (curid 形式: IDをBase62短縮して 'W')
             else if (rawUrl.includes("ja.scratch-wiki.info") && rawUrl.includes("curid=")) {
                 const match = rawUrl.match(/curid=(\d+)/);
                 if (match) codePath = "W" + encodeBase62(parseInt(match[1]));
             }
-            // 7. Scratch Wiki (従来の /wiki/ ページ名形式: '2')
+            // 8. Scratch Wiki (従来の /wiki/ ページ名形式: '2')
             else if (rawUrl.includes("ja.scratch-wiki.info")) {
                 const wikiPage = rawUrl.split("/wiki/")[1] || "";
                 codePath = "2" + decodeURIComponent(wikiPage);
             } 
-            // 8. TurboWarp
+            // 9. TurboWarp (Editor / Fullscreen 対応)
             else if (rawUrl.includes("turbowarp.org")) {
                 const match = rawUrl.match(/\/(\d+)/);
-                if (match) codePath = "T" + encodeBase62(parseInt(match[1]));
+                if (match) {
+                    codePath = "T" + encodeBase62(parseInt(match[1]));
+                    if (rawUrl.includes("/editor")) {
+                        codePath += "/E";
+                    } else if (rawUrl.includes("/fullscreen")) {
+                        codePath += "/全/";
+                    }
+                }
             } 
-            // 9. YouTube 埋め込み (Discuss)
+            // 10. YouTube 埋め込み (Discuss)
             else if (rawUrl.includes("discuss/youtube/")) {
                 const ytId = rawUrl.split("discuss/youtube/")[1].split("?")[0];
                 codePath = "Y" + ytId;
             } 
-            // 10. 画像: プロジェクトサムネイル
+            // 11. 画像: プロジェクトサムネイル
             else if (rawUrl.includes("uploads.scratch.mit.edu/get_image/project/")) {
                 const match = rawUrl.match(/project\/(\d+)/);
                 if (match) codePath = "I" + encodeBase62(parseInt(match[1]));
             } 
-            // 11. 画像: スタジオ/ギャラリーサムネイル
+            // 12. 画像: スタジオ/ギャラリーサムネイル
             else if (rawUrl.includes("uploads.scratch.mit.edu/get_image/gallery/")) {
                 const match = rawUrl.match(/gallery\/(\d+)/);
                 if (match) codePath = "J" + encodeBase62(parseInt(match[1]));
             } 
-            // 12. フォーラムトップ / Around the World
+            // 13. フォーラムトップ / Around the World
             else if (rawUrl.match(/\/discuss\/?$/) || rawUrl.includes("Scratch Around the World")) {
                 codePath = "O";
             } 
-            // 13. ウェルカムメール (F直結)
+            // 14. ウェルカムメール (F直結)
             else if (rawUrl.includes("scratch.mit.edu/emails/welcome/")) {
                 const match = rawUrl.match(/\/welcome\/([^\/\?#]+)/);
                 codePath = match ? "F" + match[1] : "F";
             } 
-            // 14. フォーラムトピック
+            // 15. フォーラム投稿 (discuss/post/数値)
+            else if (rawUrl.includes("/discuss/post/")) {
+                const match = rawUrl.match(/\/post\/(\d+)/);
+                if (match) codePath = "V" + encodeBase62(parseInt(match[1]));
+            }
+            // 16. フォーラムトピック
             else if (rawUrl.includes("/discuss/topic/")) {
                 const match = rawUrl.match(/\/topic\/(\d+)/);
                 if (match) {
@@ -229,7 +246,7 @@ https://5r3.f5.si/P1wrd7F<br>上のページから自由に飛んでください
                     }
                 }
             } 
-            // 15. スタジオ (comments, curators, activity, コメントリンク対応)
+            // 17. スタジオ (comments, curators, activity, コメントリンク対応)
             else if (rawUrl.includes("/studios/")) {
                 const match = rawUrl.match(/\/studios\/(\d+)/);
                 if (match) {
@@ -251,7 +268,7 @@ https://5r3.f5.si/P1wrd7F<br>上のページから自由に飛んでください
                     }
                 }
             } 
-            // 16. プロジェクト (Editor/Embed/Fullscreen/Comments対応)
+            // 18. プロジェクト (Editor/Embed/Fullscreen/Comments対応)
             else if (rawUrl.includes("/projects/")) {
                 const match = rawUrl.match(/\/projects\/(\d+)/);
                 if (match) {
